@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Mini CRM Login{% endblock %}
+
+{% block content %}
+<div class="loader">
+  <span>curating client matter</span>
+  <strong>000</strong>
+</div>
+
+<header class="nav">
+  <a class="brand" href="{{ url_for('login') }}">CRM / SIDEWAVE</a>
+  <nav>
+    <a href="#rhythm">Rhythm</a>
+    <a href="#systems">Systems</a>
+    <a href="#access">Access</a>
+  </nav>
+</header>
+
+<main class="hero">
+  <section class="copy" data-reveal>
+    <p class="eyebrow">Rhythm in chaos. Order in flux.</p>
+    <h1>Mini CRM for moving relationships.</h1>
+    <p>Lead streams, follow-up waves, deal states, and sales signals become one fluid dashboard.</p>
+    <a class="primary-btn" href="#access">Open CRM</a>
+  </section>
+  <section class="matter-stage" data-reveal>
+    <canvas id="matterCanvas"></canvas>
+    <div class="stage-label"><span>key data</span><strong>05 pipeline states</strong></div>
+  </section>
+</main>
+
+<section id="access" class="access-grid">
+  <section class="auth-card" data-reveal>
+    <p class="eyebrow">CRM access</p>
+    <h2>{{ "Create workspace" if mode == "register" else "Sign in" }}</h2>
+    {% if message %}<p class="message">{{ message }}</p>{% endif %}
+    <form method="post">
+      <input type="hidden" name="mode" value="{{ mode }}">
+      {% if mode == "register" %}
+        <label>Name <input name="name" placeholder="Rithika" autocomplete="name"></label>
+      {% endif %}
+      <label>Email <input type="email" name="email" placeholder="you@example.com" autocomplete="email"></label>
+      <label>Password <input type="password" name="password" placeholder="Demo password" autocomplete="current-password"></label>
+      <button class="primary-btn" type="submit">{{ "Build CRM" if mode == "register" else "Enter dashboard" }}</button>
+    </form>
+    <a class="mode-link" href="{{ url_for('login') }}?mode={{ 'login' if mode == 'register' else 'register' }}">
+      {{ "Already have an account?" if mode == "register" else "Need an account?" }}
+    </a>
+  </section>
+  <section class="stage-preview" data-reveal>
+    {% for stage in stages %}
+      <article><span>0{{ loop.index }}</span><h3>{{ stage }}</h3></article>
+    {% endfor %}
+  </section>
+</section>
+
+<section id="rhythm" class="manifesto">
+  <article data-reveal><p>CRM Systems</p><h2>Not a spreadsheet. A relationship engine.</h2></article>
+  <article data-reveal><p>Signals</p><h2>Every account has motion, value, priority, and timing.</h2></article>
+</section>
+
+<section id="systems" class="usecase-section">
+  <div data-reveal>
+    <p class="eyebrow">Use cases</p>
+    <h2>Built for student founders, small teams, campus clubs, and project demos.</h2>
+  </div>
+  <div class="usecase-grid">
+    <article data-reveal><span>01</span><h3>Lead Tracking</h3><p>Capture contacts before they disappear.</p></article>
+    <article data-reveal><span>02</span><h3>Pipeline Flow</h3><p>Move deals through real stages with clarity.</p></article>
+    <article data-reveal><span>03</span><h3>Follow-up Radar</h3><p>Know who needs attention next.</p></article>
+  </div>
+</section>
+{% endblock %}

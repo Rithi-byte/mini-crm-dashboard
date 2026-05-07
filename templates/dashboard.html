@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}CRM Dashboard{% endblock %}
+
+{% block content %}
+<header class="nav">
+  <a class="brand" href="{{ url_for('dashboard') }}">CRM / SIDEWAVE</a>
+  <nav>
+    <a href="#deals">Deals</a>
+    <a href="#pipeline">Pipeline</a>
+    <form method="post" action="{{ url_for('logout') }}"><button class="ghost-btn" type="submit">Logout</button></form>
+  </nav>
+</header>
+
+<main class="hero dashboard-hero">
+  <section class="copy" data-reveal>
+    <p class="eyebrow">Welcome, {{ user.name }}</p>
+    <h1>Order in the pipeline.</h1>
+    <p>Your CRM matter is moving: leads, proposals, negotiations, and wins are now visible.</p>
+  </section>
+  <section class="matter-stage" data-reveal>
+    <canvas id="matterCanvas"></canvas>
+    <div class="stage-label"><span>pipeline value</span><strong>₹{{ "{:,}".format(pipeline_value) }}</strong></div>
+  </section>
+</main>
+
+<section class="stats">
+  <article data-reveal><span>Total deals</span><strong>{{ deals|length }}</strong></article>
+  <article data-reveal><span>Pipeline</span><strong>₹{{ "{:,}".format(pipeline_value) }}</strong></article>
+  <article data-reveal><span>Won</span><strong>₹{{ "{:,}".format(won_value) }}</strong></article>
+  <article data-reveal><span>Hot</span><strong>{{ hot }}</strong></article>
+</section>
+
+<section id="deals" class="deal-grid">
+  <form class="deal-form" method="post" action="{{ url_for('add_deal') }}" data-reveal>
+    <p class="eyebrow">Add account</p>
+    <h2>Capture a client signal.</h2>
+    <label>Company <input name="company" placeholder="Aurora Retail" required></label>
+    <label>Contact <input name="contact" placeholder="Priya N" required></label>
+    <div class="field-row">
+      <label>Value <input type="number" name="value" value="25000" min="0"></label>
+      <label>Next follow-up <input type="date" name="next" required></label>
+    </div>
+    <div class="field-row">
+      <label>Stage
+        <select name="stage">{% for stage in stages %}<option>{{ stage }}</option>{% endfor %}</select>
+      </label>
+      <label>Priority
+        <select name="priority"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      </label>
+    </div>
+    <label>Note <input name="note" placeholder="Send demo, schedule follow-up..."></label>
+    <button class="primary-btn" type="submit">Add deal</button>
+  </form>
+
+  <section class="deal-list" data-reveal>
+    {% for deal in deals %}
+      <article>
+        <span>{{ deal.stage }} / {{ deal.priority }}</span>
+        <h3>{{ deal.company }}</h3>
+        <p>{{ deal.role if deal.role else deal.contact }} / ₹{{ "{:,}".format(deal.value) }}</p>
+        <p>Next: {{ deal.next }}</p>
+        <small>{{ deal.note }}</small>
+        <div class="actions">
+          <form method="post" action="{{ url_for('deal_action', deal_id=deal.id, action='advance') }}"><button class="ghost-btn" type="submit">Advance</button></form>
+          <form method="post" action="{{ url_for('deal_action', deal_id=deal.id, action='reset') }}"><button class="ghost-btn" type="submit">Reset</button></form>
+          <form method="post" action="{{ url_for('deal_action', deal_id=deal.id, action='delete') }}"><button class="danger-btn" type="submit">Delete</button></form>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+</section>
+
+<section id="pipeline" class="pipeline-section">
+  {% for stage in stages %}
+    <article data-reveal>
+      <span>0{{ loop.index }}</span>
+      <h3>{{ stage }}</h3>
+      <strong>{{ counts[stage] }}</strong>
+      <div class="flow-bar" style="--flow: {{ counts[stage] + 1 }}"></div>
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}
